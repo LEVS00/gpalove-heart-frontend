@@ -1,15 +1,12 @@
 // Configuration
-const BACKEND_URL = "https://gpalove-heart-backend.onrender.com"; // ⚠️ Vérifie que c'est bien ton URL backend Render
+const BACKEND_URL = "https://gpalove-heart-backend.onrender.com";
 const socket = io(BACKEND_URL);
 
-// ⚠️ IMPORTANT : On récupère l'ID de l'utilisateur connecté. 
-// Je suppose que ton api.js stocke l'ID dans le localStorage (ex: 'userId' ou 'user')
-// Si ton code stocke l'utilisateur autrement, modifie cette ligne.
-const currentUser = JSON.parse(localStorage.getItem('user') || '{}'); 
+// On récupère l'utilisateur avec la bonne clé de ton api.js
+const currentUser = JSON.parse(localStorage.getItem('gpalove_user') || '{}'); 
 const currentUserId = currentUser._id || currentUser.id; 
 
-// ⚠️ L'ID de ton compte Admin en base de données.
-// Pour le trouver : Va sur MongoDB, dans la collection "users", trouve ton compte admin et copie son "_id".
+// L'ID de ton compte Admin
 const ADMIN_ID = "6aaf9e9c2ae1b42325fc883e"; 
 
 // --- GESTION DE L'INTERFACE ---
@@ -75,21 +72,22 @@ socket.on('receiveMessage', (data) => {
 function appendMessage(data) {
   const chatBody = document.getElementById('chatBody');
   const div = document.createElement('div');
-  
+
   // Déterminer si c'est un message envoyé ou reçu
-  const isSent = data.senderId === currentUserId;
+  // On convertit en String car l'ID peut parfois être interprété différemment
+  const isSent = String(data.senderId) === String(currentUserId);
   div.className = `chat-message ${isSent ? 'sent' : 'received'}`;
-  
+
   // Formater l'heure
   const time = new Date(data.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  
+
   div.innerHTML = `
     ${data.content}
     <span class="chat-time">${time}</span>
   `;
-  
+
   chatBody.appendChild(div);
-  
+
   // Scroll automatique vers le bas
   chatBody.scrollTop = chatBody.scrollHeight;
 }
