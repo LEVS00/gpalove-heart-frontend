@@ -463,6 +463,31 @@
 </footer>
 
 <!-- ============================================================
+     WIDGET DE CHAT
+     ============================================================ -->
+<div class="chat-widget-btn" id="chatWidgetBtn" onclick="toggleChatWindow()">
+  💬
+</div>
+
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">
+    <h4>Support GPALove_heart</h4>
+    <button onclick="toggleChatWindow()">✖</button>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <!-- Les messages s'afficheront ici -->
+  </div>
+  <div class="chat-footer">
+    <input type="text" id="chatInput" placeholder="Écrivez votre message..." onkeypress="handleChatKeyPress(event)">
+    <button onclick="sendChatMessage()">➤</button>
+  </div>
+</div>
+
+<!-- NOUVEAU : Script Socket.io (obligatoire pour le temps réel) -->
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<!-- NOUVEAU : Ton fichier de logique du chat -->
+<script src="chat.js"></script>
+<!-- ============================================================
      SCRIPTS
      ============================================================ -->
 <script src="api.js"></script>
