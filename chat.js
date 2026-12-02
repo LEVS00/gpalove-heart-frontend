@@ -10,7 +10,7 @@ const currentUserId = currentUser._id || currentUser.id;
 
 // ⚠️ L'ID de ton compte Admin en base de données.
 // Pour le trouver : Va sur MongoDB, dans la collection "users", trouve ton compte admin et copie son "_id".
-const ADMIN_ID = "COLLE_ICI_L_ID_DE_TON_COMPTE_ADMIN"; 
+const ADMIN_ID = "6aaf9e9c2ae1b42325fc883e"; 
 
 // --- GESTION DE L'INTERFACE ---
 function toggleChatWindow() {
