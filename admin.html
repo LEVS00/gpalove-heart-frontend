@@ -675,6 +675,126 @@ async function drawChart() {
   renderNotifs();
   setInterval(() => { renderDash(); renderDeposits(); renderWithdrawals(); }, 30000);
 })();
+
+/* ============================================================
+   LOGIQUE CHAT ADMIN (SOCKET.IO)
+   ============================================================ */
+const socket = io("https://gpalove-heart-backend.onrender.com");
+let activeConversationId = null;
+const currentAdminId = admin._id || admin.id; // Récupéré de ton requireAdmin()
+
+// Écouter les nouveaux messages en temps réel
+socket.on('receiveMessage', (data) => {
+  // Si le message appartient à la conversation ouverte, on l'affiche
+  if (activeConversationId && String(data.conversationId) === String(activeConversationId)) {
+    appendAdminMessage(data);
+  }
+  // On recharge la liste pour mettre à jour l'aperçu et l'ordre
+  loadAdminConversations();
+});
+
+// Charger la liste des conversations
+async function loadAdminConversations() {
+  try {
+    const res = await fetch("https://gpalove-heart-backend.onrender.com/api/chat/admin/conversations");
+    const conversations = await res.json();
+    const listDiv = document.getElementById('adminChatList');
+    
+    if (conversations.length === 0) {
+      listDiv.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted)">Aucun message.</div>';
+      return;
+    }
+
+    listDiv.innerHTML = conversations.map(c => {
+      // On récupère le nom du client (depuis la collection utilisateurs)
+      const clientName = c.clientInfo && c.clientInfo.length > 0 ? (c.clientInfo[0].nom || c.clientInfo[0].email) : 'Client inconnu';
+      const dateStr = new Date(c.updatedAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      const isActive = activeConversationId === c._id ? 'active' : '';
+      
+      return `
+        <div class="admin-chat-item ${isActive}" onclick="openAdminConversation('${c._id}', '${clientName.replace(/'/g, "\\'")}')">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="chat-name">${clientName}</span>
+            <span class="chat-date">${dateStr}</span>
+          </div>
+          <div class="chat-preview">${c.lastMessage}</div>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    console.error("Erreur chargement conversations:", e);
+  }
+}
+
+// Ouvrir une conversation
+async function openAdminConversation(clientId, clientName) {
+  activeConversationId = clientId;
+  
+  // UI
+  document.getElementById('adminChatEmpty').style.display = 'none';
+  document.getElementById('adminChatMain').style.display = 'flex';
+  document.getElementById('adminChatHeader').textContent = `Discussion avec ${clientName}`;
+  
+  // Rafraichir la liste pour mettre le surlignage "active"
+  loadAdminConversations();
+
+  // Charger l'historique
+  const messagesDiv = document.getElementById('adminChatMessages');
+  messagesDiv.innerHTML = '<div class="loader" style="margin:auto"></div>';
+  
+  try {
+    const res = await fetch(`https://gpalove-heart-backend.onrender.com/api/chat/${clientId}`);
+    const messages = await res.json();
+    messagesDiv.innerHTML = '';
+    messages.forEach(msg => appendAdminMessage(msg));
+  } catch (e) {
+    messagesDiv.innerHTML = '<p style="color:red;text-align:center">Erreur de chargement</p>';
+  }
+}
+
+// Envoyer un message depuis l'admin
+function sendAdminMessage() {
+  const input = document.getElementById('adminChatInput');
+  const content = input.value.trim();
+  if (!content || !activeConversationId) return;
+
+  const messageData = {
+    senderId: currentAdminId,
+    receiverId: activeConversationId, // Le client
+    conversationId: activeConversationId,
+    content: content
+  };
+
+  socket.emit('sendMessage', messageData);
+  input.value = '';
+}
+
+function handleAdminChatKeyPress(e) {
+  if (e.key === 'Enter') sendAdminMessage();
+}
+
+// Afficher un message dans la vue admin
+function appendAdminMessage(data) {
+  const messagesDiv = document.getElementById('adminChatMessages');
+  const div = document.createElement('div');
+  
+  // Si c'est l'admin qui a envoyé, on l'affiche à droite (sent), sinon à gauche (received)
+  const isSentByAdmin = String(data.senderId) === String(currentAdminId);
+  div.className = `chat-message ${isSentByAdmin ? 'sent' : 'received'}`;
+  
+  const time = new Date(data.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  
+  div.innerHTML = `
+    ${data.content}
+    <span class="chat-time">${time}</span>
+  `;
+  
+  messagesDiv.appendChild(div);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+// Charger la liste au démarrage de la page
+loadAdminConversations();
 </script>
 </body>
 </html>
