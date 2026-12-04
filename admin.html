@@ -304,15 +304,28 @@ document.getElementById('adminName').textContent = admin.nom || admin.email;
 /* ===== Tabs ===== */
 document.querySelectorAll('.sidebar .item').forEach(it => {
   it.onclick = () => {
+    // 1. Enlever le violet de tous les boutons
     document.querySelectorAll('.sidebar .item').forEach(x => x.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
     it.classList.add('active');
     
-    // Sécurité pour éviter les plantages si l'ID n'est pas trouvé
-    const targetTab = document.getElementById('tab-' + it.dataset.tab);
-    if (targetTab) targetTab.classList.add('active');
+    // 2. Cacher TOUS les contenus de page de force
+    document.querySelectorAll('.tab-content').forEach(x => {
+        x.classList.remove('active');
+        x.style.display = 'none'; 
+    });
     
-    if (it.dataset.tab === 'dash') drawChart();
+    // 3. Afficher le bon contenu
+    const tabId = 'tab-' + it.getAttribute('data-tab');
+    const targetTab = document.getElementById(tabId);
+    
+    if (targetTab) {
+        targetTab.classList.add('active');
+        targetTab.style.display = 'block'; // On force l'affichage
+    } else {
+        console.error("Erreur : Impossible de trouver l'onglet " + tabId);
+    }
+    
+    if (it.getAttribute('data-tab') === 'dash') drawChart();
   };
 });
 
