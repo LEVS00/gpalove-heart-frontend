@@ -250,7 +250,36 @@
         <button class="btn btn-success" onclick="sendGift()">🎁 Envoyer le cadeau</button>
       </div>
     </div>
+<!-- ============ CHAT ADMIN ============ -->
+<div class="tab-content" id="tab-chat">
+  <h2 style="margin-bottom:20px">💬 Support Client</h2>
+  <div class="admin-chat-container">
+    
+    <!-- Liste des conversations -->
+    <div class="admin-chat-sidebar">
+      <div class="admin-chat-list" id="adminChatList">
+        <!-- Rempli par le JS -->
+        <div style="padding:20px;text-align:center;color:var(--muted)">Aucun message pour le moment.</div>
+      </div>
+    </div>
 
+    <!-- Fenêtre de discussion -->
+    <div class="admin-chat-main" id="adminChatMain" style="display:none;">
+      <div class="admin-chat-header" id="adminChatHeader">Sélectionnez une conversation</div>
+      <div class="admin-chat-messages" id="adminChatMessages"></div>
+      <div class="admin-chat-footer">
+        <input type="text" id="adminChatInput" placeholder="Répondre au client..." onkeypress="handleAdminChatKeyPress(event)">
+        <button onclick="sendAdminMessage()">Envoyer</button>
+      </div>
+    </div>
+    
+    <!-- Message si aucune conversation sélectionnée -->
+    <div class="admin-chat-main" id="adminChatEmpty" style="align-items:center;justify-content:center;color:var(--muted);">
+       <p>Sélectionnez un client à gauche pour voir la discussion.</p>
+    </div>
+
+  </div>
+</div>
   </main>
 </div>
 
