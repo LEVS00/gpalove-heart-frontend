@@ -296,17 +296,32 @@
      ============================================================ -->
 <script src="api.js"></script>
 <script>
-/* ===== Guard admin (Version définitive) ===== */
-const admin = requireAdmin();
+// 1. On vérifie qu'il y a bien un token et un utilisateur en mémoire
+const token = localStorage.getItem('gpalove_token');
+const userStr = localStorage.getItem('gpalove_user');
 
-if (!admin) {
-    // Si le navigateur a gardé un vieux profil, on nettoie tout et on renvoie à la connexion
-    localStorage.removeItem('gpalove_token');
-    localStorage.removeItem('gpalove_user');
-    window.location.href = 'auth.html';
+if (!token || !userStr) {
+  // Si pas connecté, on redirige vers la page de connexion admin
+  window.location.href = 'admin-login.html';
 } else {
-    // Si tout va bien, on affiche le nom
-    document.getElementById('adminName').textContent = admin.nom || admin.email || 'Admin';
+  try {
+    const user = JSON.parse(userStr);
+    
+    // 2. On vérifie que c'est bien un admin
+    const isAdmin = user.isAdmin === true || user.isAdmin === "true" || user.isAdmin === "vrai" || user.isAdmin === 1 || user.role === 'admin';
+    
+    if (!isAdmin) {
+      // Si c'est un client normal, on le dégage
+      localStorage.clear();
+      window.location.href = 'admin-login.html';
+    } else {
+      // 3. Si tout est bon, on affiche son nom
+      document.getElementById('adminName').textContent = user.nom || user.email || 'Admin';
+    }
+  } catch (e) {
+    localStorage.clear();
+    window.location.href = 'admin-login.html';
+  }
 }
 /* ===== Tabs ===== */
 document.querySelectorAll('.sidebar .item').forEach(it => {
