@@ -296,52 +296,36 @@
      ============================================================ -->
 <script src="api.js"></script>
 <script>
-/* ===== Guard admin (Version blindée) ===== */
-// On récupère l'admin sans bloquer le script s'il y a une erreur
-let admin = null;
-try {
-    admin = requireAdmin();
-} catch(e) {
-    console.log("Erreur requireAdmin:", e);
-}
+/* ===== Guard admin ===== */
+const admin = requireAdmin();
+if (!admin) throw new Error('Not admin');
+document.getElementById('adminName').textContent = admin.nom || admin.email;
 
-if (!admin) {
-    // Si le navigateur n'a pas les infos admin, on met un nom par défaut pour ne pas planter
-    document.getElementById('adminName').textContent = "Mode Admin (Incomplet)";
-    admin = { _id: "000000000000000000000000", nom: "Admin" }; 
-} else {
-    document.getElementById('adminName').textContent = admin.nom || admin.email;
-}
-
-/* ===== Tabs (Test de survie) ===== */
+/* ===== Tabs ===== */
 document.querySelectorAll('.sidebar .item').forEach(it => {
   it.onclick = () => {
-    // 1. On identifie l'onglet cliqué
-    const tabId = 'tab-' + it.dataset.tab;
-    const targetTab = document.getElementById(tabId);
-
-    // 2. On teste si le bloc HTML existe
-    if (!targetTab) {
-      alert("ERREUR FATALE : Je ne trouve pas le bloc HTML avec l'ID : " + tabId);
-      return; // On arrête là
-    }
-
-    // 3. Si on le trouve, on cache tout le monde de force
-    document.querySelectorAll('.tab-content').forEach(x => {
-      x.style.display = 'none'; 
-      x.classList.remove('active');
-    });
+    // 1. Enlever le violet de tous les boutons
     document.querySelectorAll('.sidebar .item').forEach(x => x.classList.remove('active'));
-
-    // 4. On affiche le bon onglet de force
     it.classList.add('active');
-    targetTab.style.display = 'block';
-    targetTab.classList.add('active');
-
-    // 5. Si c'est le dashboard, on met à jour le graphique
-    if (it.dataset.tab === 'dash') {
-      if(typeof drawChart === 'function') drawChart();
+    
+    // 2. Cacher TOUS les contenus de page de force
+    document.querySelectorAll('.tab-content').forEach(x => {
+        x.classList.remove('active');
+        x.style.display = 'none'; 
+    });
+    
+    // 3. Afficher le bon contenu
+    const tabId = 'tab-' + it.getAttribute('data-tab');
+    const targetTab = document.getElementById(tabId);
+    
+    if (targetTab) {
+        targetTab.classList.add('active');
+        targetTab.style.display = 'block'; // On force l'affichage
+    } else {
+        console.error("Erreur : Impossible de trouver l'onglet " + tabId);
     }
+    
+    if (it.getAttribute('data-tab') === 'dash') drawChart();
   };
 });
 
