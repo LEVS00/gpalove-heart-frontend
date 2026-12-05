@@ -754,7 +754,7 @@ async function loadAdminConversations() {
 
     listDiv.innerHTML = conversations.map(c => {
       // On récupère le nom du client (depuis la collection utilisateurs)
-      const clientName = c.clientInfo && c.clientInfo.length > 0 ? (c.clientInfo[0].nom || c.clientInfo[0].email) : 'Client inconnu';
+      const clientName = c.clientInfo && c.clientInfo.length > 0 ? (c.clientInfo[0].nom || c.clientInfo[0].Courriel || c.clientInfo[0].email) : 'Client inconnu';
       const dateStr = new Date(c.updatedAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
       const isActive = activeConversationId === c._id ? 'active' : '';
       
