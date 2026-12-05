@@ -737,6 +737,14 @@ async function drawChart() {
    LOGIQUE CHAT ADMIN (SOCKET.IO)
    ============================================================ */
 const socket = io("https://gpalove-heart-backend.onrender.com");
+
+// ⚡ CORRECTION : L'admin doit rejoindre sa propre salle pour recevoir ses messages en direct
+socket.on('connect', () => {
+  if (currentAdminId) {
+    socket.emit('joinRoom', currentAdminId);
+    console.log("Admin connecté au temps réel :", currentAdminId);
+  }
+});
 let activeConversationId = null;
 
 // Écouter les nouveaux messages en temps réel
@@ -871,7 +879,7 @@ loadAdminConversations();
 // Supprimer un seul message
 function deleteSingleMessage(messageId, conversationId) {
   if (confirm('Supprimer ce message ?')) {
-    socket.emit('deleteMessage', { messageId: messageId, conversationId: conversationId });
+    socket.emit('deleteMessage', { messageId: messageId, conversationId: conversationId, adminId: currentAdminId });
   }
 }
 
@@ -879,10 +887,8 @@ function deleteSingleMessage(messageId, conversationId) {
 function deleteWholeConversation() {
   if (!activeConversationId) return;
   if (confirm('⚠️ Supprimer TOUTE la conversation avec ce client ? Cette action est irréversible.')) {
-    // On prévient le serveur
     socket.emit('deleteConversation', { conversationId: activeConversationId, adminId: currentAdminId });
     
-    // On vide l'écran de l'admin
     document.getElementById('adminChatMessages').innerHTML = '<p style="text-align:center;color:var(--muted);margin-top:20px">Conversation supprimée.</p>';
     document.getElementById('adminChatHeader').textContent = "Sélectionnez une conversation";
     document.getElementById('btnDeleteConv').style.display = 'none';
