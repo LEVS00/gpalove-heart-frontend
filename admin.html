@@ -313,30 +313,35 @@ if (!admin) {
     document.getElementById('adminName').textContent = admin.nom || admin.email;
 }
 
-/* ===== Tabs ===== */
+/* ===== Tabs (Test de survie) ===== */
 document.querySelectorAll('.sidebar .item').forEach(it => {
   it.onclick = () => {
-    // 1. On change le bouton actif
-    document.querySelectorAll('.sidebar .item').forEach(x => x.classList.remove('active'));
-    it.classList.add('active');
-    
-    // 2. On cache tout le contenu
-    document.querySelectorAll('.tab-content').forEach(x => {
-        x.classList.remove('active');
-        x.style.display = 'none'; 
-    });
-    
-    // 3. On affiche le bon contenu
-    const targetTab = document.getElementById('tab-' + it.dataset.tab);
-    if (targetTab) {
-        targetTab.classList.add('active');
-        targetTab.style.display = 'block';
-    } else {
-        console.error("Erreur : Impossible de trouver le contenu pour l'onglet " + it.dataset.tab);
+    // 1. On identifie l'onglet cliqué
+    const tabId = 'tab-' + it.dataset.tab;
+    const targetTab = document.getElementById(tabId);
+
+    // 2. On teste si le bloc HTML existe
+    if (!targetTab) {
+      alert("ERREUR FATALE : Je ne trouve pas le bloc HTML avec l'ID : " + tabId);
+      return; // On arrête là
     }
-    
-    // 4. Si c'est le dashboard, on dessine le graphique
-    if (it.dataset.tab === 'dash') drawChart();
+
+    // 3. Si on le trouve, on cache tout le monde de force
+    document.querySelectorAll('.tab-content').forEach(x => {
+      x.style.display = 'none'; 
+      x.classList.remove('active');
+    });
+    document.querySelectorAll('.sidebar .item').forEach(x => x.classList.remove('active'));
+
+    // 4. On affiche le bon onglet de force
+    it.classList.add('active');
+    targetTab.style.display = 'block';
+    targetTab.classList.add('active');
+
+    // 5. Si c'est le dashboard, on met à jour le graphique
+    if (it.dataset.tab === 'dash') {
+      if(typeof drawChart === 'function') drawChart();
+    }
   };
 });
 
