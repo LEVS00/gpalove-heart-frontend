@@ -272,7 +272,11 @@
 
         <!-- Fenêtre de discussion -->
         <div class="admin-chat-main" id="adminChatMain" style="display:none;">
-          <div class="admin-chat-header" id="adminChatHeader">Sélectionnez une conversation</div>
+         <!-- Remplace la ligne du header par ceci -->
+<div class="admin-chat-header" style="display:flex; justify-content:space-between; align-items:center;">
+  <span id="adminChatHeader">Sélectionnez une conversation</span>
+  <button id="btnDeleteConv" onclick="deleteWholeConversation()" style="display:none; background:none; border:none; color:red; cursor:pointer; font-size:18px;" title="Supprimer la conversation">🗑️</button>
+</div>
           <div class="admin-chat-messages" id="adminChatMessages"></div>
           <div class="admin-chat-footer">
             <input type="text" id="adminChatInput" placeholder="Répondre au client..." onkeypress="handleAdminChatKeyPress(event)">
