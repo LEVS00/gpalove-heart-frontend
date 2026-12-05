@@ -743,18 +743,29 @@ socket.on('receiveMessage', (data) => {
 // Charger la liste des conversations
 async function loadAdminConversations() {
   try {
+    // 1. On récupère les messages
     const res = await fetch("https://gpalove-heart-backend.onrender.com/api/chat/admin/conversations");
     const conversations = await res.json();
     const listDiv = document.getElementById('adminChatList');
     
+    // 2. On récupère TOUS les utilisateurs (comme le fait l'onglet Utilisateurs)
+    const users = await admin.getUsers();
+
+    // 3. On crée un annuaire pour retrouver un utilisateur par son ID très facilement
+    const userDict = {};
+    users.forEach(u => { userDict[u._id] = u; });
+
     if (conversations.length === 0) {
       listDiv.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted)">Aucun message.</div>';
       return;
     }
 
     listDiv.innerHTML = conversations.map(c => {
-      // On récupère le nom du client (depuis la collection utilisateurs)
-      const clientName = c.clientInfo && c.clientInfo.length > 0 ? (c.clientInfo[0].nom || c.clientInfo[0].Courriel || c.clientInfo[0].email) : 'Client inconnu';
+      // 4. On cherche le nom du client grâce à l'annuaire
+      const user = userDict[c._id];
+      // On affiche son nom, ou son email, ou son Courriel (avec majuscule)
+      const clientName = user ? (user.nom || user.email || user.Courriel || 'Client') : 'Client inconnu';
+      
       const dateStr = new Date(c.updatedAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
       const isActive = activeConversationId === c._id ? 'active' : '';
       
