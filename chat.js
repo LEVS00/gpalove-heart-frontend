@@ -72,22 +72,24 @@ socket.on('receiveMessage', (data) => {
 function appendMessage(data) {
   const chatBody = document.getElementById('chatBody');
   const div = document.createElement('div');
-
-  // Déterminer si c'est un message envoyé ou reçu
-  // On convertit en String car l'ID peut parfois être interprété différemment
+  div.id = `msg-${data._id}`; // On donne un ID au message pour pouvoir le supprimer plus tard
+  
   const isSent = String(data.senderId) === String(currentUserId);
   div.className = `chat-message ${isSent ? 'sent' : 'received'}`;
-
-  // Formater l'heure
+  
   const time = new Date(data.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  
+  // Si c'est un message envoyé par le client, on affiche le tick
+  const ticksHtml = isSent ? `<span class="ticks ${data.isRead ? 'read' : ''}" id="tick-${data._id}">${data.isRead ? '✓✓' : '✓'}</span>` : '';
 
   div.innerHTML = `
     ${data.content}
-    <span class="chat-time">${time}</span>
+    <div style="display:flex; justify-content:flex-end; align-items:center; gap:4px; margin-top:4px">
+      <span class="chat-time">${time}</span>
+      ${ticksHtml}
+    </div>
   `;
-
+  
   chatBody.appendChild(div);
-
-  // Scroll automatique vers le bas
   chatBody.scrollTop = chatBody.scrollHeight;
 }
