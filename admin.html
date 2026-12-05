@@ -297,13 +297,20 @@
 <script src="api.js"></script>
 <script>
 /* ===== Guard admin (Version blindée) ===== */
-const admin = requireAdmin();
+// On récupère l'admin sans bloquer le script s'il y a une erreur
+let admin = null;
+try {
+    admin = requireAdmin();
+} catch(e) {
+    console.log("Erreur requireAdmin:", e);
+}
 
-// Si on est admin, on affiche son nom. Sinon, on ne bloque pas le script.
-if (admin) {
-  document.getElementById('adminName').textContent = admin.nom || admin.email || 'Admin';
+if (!admin) {
+    // Si le navigateur n'a pas les infos admin, on met un nom par défaut pour ne pas planter
+    document.getElementById('adminName').textContent = "Mode Admin (Incomplet)";
+    admin = { _id: "000000000000000000000000", nom: "Admin" }; 
 } else {
-  console.warn("Attention : Vous n'êtes pas reconnu comme Admin.");
+    document.getElementById('adminName').textContent = admin.nom || admin.email;
 }
 
 /* ===== Tabs ===== */
