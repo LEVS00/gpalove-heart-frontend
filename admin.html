@@ -296,11 +296,18 @@
      ============================================================ -->
 <script src="api.js"></script>
 <script>
-/* ===== Guard admin ===== */
+/* ===== Guard admin (Version définitive) ===== */
 const admin = requireAdmin();
-if (!admin) throw new Error('Not admin');
-document.getElementById('adminName').textContent = admin.nom || admin.email;
 
+if (!admin) {
+    // Si le navigateur a gardé un vieux profil, on nettoie tout et on renvoie à la connexion
+    localStorage.removeItem('gpalove_token');
+    localStorage.removeItem('gpalove_user');
+    window.location.href = 'auth.html';
+} else {
+    // Si tout va bien, on affiche le nom
+    document.getElementById('adminName').textContent = admin.nom || admin.email || 'Admin';
+}
 /* ===== Tabs ===== */
 document.querySelectorAll('.sidebar .item').forEach(it => {
   it.onclick = () => {
