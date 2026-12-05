@@ -255,18 +255,17 @@ function requireAuth(redirect = 'auth.html') {
   return getCachedUser();
 }
 
-/* ---------- GUARD : admin uniquement ---------- */
 /* -------- GUARD : admin uniquement -------- */
 function requireAdmin() {
   const u = requireAuth();
-  if (!u) return null; // Si pas connecté, requireAuth s'en occupe déjà
+  if (!u) return null;
   
-  // On vérifie toutes les façons possibles dont "vrai" peut être écrit
-  const estAdmin = u.isAdmin === true || u.isAdmin === "vrai" || u.isAdmin === "true" || u.role === 'admin';
+  // On vérifie si l'utilisateur est admin (on accepte vrai, true, ou 1)
+  const isAdmin = u.isAdmin === true || u.isAdmin === "vrai" || u.isAdmin === "true" || u.isAdmin === 1;
   
-  if (!estAdmin) { 
-    console.warn("Accès refusé : pas admin", u);
-    location.href = 'dashboard.html'; 
+  if (!isAdmin) { 
+    // Si ce n'est pas un admin, on le renvoie vers son dashboard
+    window.location.href = 'dashboard.html'; 
     return null; 
   }
   
