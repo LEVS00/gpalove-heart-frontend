@@ -72,19 +72,27 @@ socket.on('receiveMessage', (data) => {
 function appendMessage(data) {
   const chatBody = document.getElementById('chatBody');
   const div = document.createElement('div');
-  div.id = `msg-${data._id}`; // On donne un ID au message pour pouvoir le supprimer plus tard
+  div.id = `msg-${data._id}`;
   
   const isSent = String(data.senderId) === String(currentUserId);
   div.className = `chat-message ${isSent ? 'sent' : 'received'}`;
   
   const time = new Date(data.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   
-  // Si c'est un message envoyé par le client, on affiche le tick
-  const ticksHtml = isSent ? `<span class="ticks ${data.isRead ? 'read' : ''}" id="tick-${data._id}">${data.isRead ? '✓✓' : '✓'}</span>` : '';
+  // Si c'est le client qui a envoyé, on affiche la coche
+  let ticksHtml = '';
+  if (isSent) {
+      // Si le message est lu, on met deux ticks et la classe 'read'
+      if (data.isRead) {
+          ticksHtml = `<span class="ticks read" id="tick-${data._id}">✓✓</span>`;
+      } else {
+          ticksHtml = `<span class="ticks" id="tick-${data._id}">✓</span>`;
+      }
+  }
 
   div.innerHTML = `
-    ${data.content}
-    <div style="display:flex; justify-content:flex-end; align-items:center; gap:4px; margin-top:4px">
+    <span>${data.content}</span>
+    <div style="display:flex; justify-content:flex-end; align-items:center; margin-top:4px">
       <span class="chat-time">${time}</span>
       ${ticksHtml}
     </div>
