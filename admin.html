@@ -796,11 +796,13 @@ async function openAdminConversation(clientId, clientName) {
   document.getElementById('adminChatEmpty').style.display = 'none';
   document.getElementById('adminChatMain').style.display = 'flex';
   document.getElementById('adminChatHeader').textContent = `Discussion avec ${clientName}`;
-  
-  // Rafraichir la liste pour mettre le surlignage "active"
+  document.getElementById('btnDeleteConv').style.display = 'block'; // Afficher le bouton poubelle
+
+  // ⚡ NOUVEAU : On dit au serveur qu'on a lu les messages
+  socket.emit('markAsRead', { conversationId: clientId, readerId: currentAdminId });
+
   loadAdminConversations();
 
-  // Charger l'historique
   const messagesDiv = document.getElementById('adminChatMessages');
   messagesDiv.innerHTML = '<div class="loader" style="margin:auto"></div>';
   
@@ -839,15 +841,19 @@ function handleAdminChatKeyPress(e) {
 function appendAdminMessage(data) {
   const messagesDiv = document.getElementById('adminChatMessages');
   const div = document.createElement('div');
+  div.id = `admin-msg-${data._id}`; // ID unique pour la suppression
   
-  // Si c'est l'admin qui a envoyé, on l'affiche à droite (sent), sinon à gauche (received)
   const isSentByAdmin = String(data.senderId) === String(currentAdminId);
   div.className = `chat-message ${isSentByAdmin ? 'sent' : 'received'}`;
   
   const time = new Date(data.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   
+  // On ajoute une petite poubelle au survol (ou toujours visible sur mobile)
   div.innerHTML = `
-    ${data.content}
+    <div style="display:flex; justify-content:space-between; align-items:start; gap:10px;">
+      <span>${data.content}</span>
+      <span onclick="deleteSingleMessage('${data._id}', '${activeConversationId}')" style="cursor:pointer; opacity:0.5; font-size:12px;">🗑️</span>
+    </div>
     <span class="chat-time">${time}</span>
   `;
   
@@ -857,6 +863,42 @@ function appendAdminMessage(data) {
 
 // Charger la liste au démarrage de la page
 loadAdminConversations();
+// Supprimer un seul message
+function deleteSingleMessage(messageId, conversationId) {
+  if (confirm('Supprimer ce message ?')) {
+    socket.emit('deleteMessage', { messageId: messageId, conversationId: conversationId });
+  }
+}
+
+// Supprimer toute la conversation
+function deleteWholeConversation() {
+  if (!activeConversationId) return;
+  if (confirm('⚠️ Supprimer TOUTE la conversation avec ce client ? Cette action est irréversible.')) {
+    // On prévient le serveur
+    socket.emit('deleteConversation', { conversationId: activeConversationId, adminId: currentAdminId });
+    
+    // On vide l'écran de l'admin
+    document.getElementById('adminChatMessages').innerHTML = '<p style="text-align:center;color:var(--muted);margin-top:20px">Conversation supprimée.</p>';
+    document.getElementById('adminChatHeader').textContent = "Sélectionnez une conversation";
+    document.getElementById('btnDeleteConv').style.display = 'none';
+    activeConversationId = null;
+    loadAdminConversations();
+  }
+}
+
+// Écouter si un message est supprimé (en temps réel)
+socket.on('messageDeleted', (messageId) => {
+  const msgDiv = document.getElementById(`admin-msg-${messageId}`);
+  if (msgDiv) msgDiv.remove();
+});
+
+// Écouter si la conversation est supprimée
+socket.on('conversationDeleted', () => {
+  if(activeConversationId) {
+    document.getElementById('adminChatMessages').innerHTML = '<p style="text-align:center;color:var(--muted);margin-top:20px">La conversation a été supprimée.</p>';
+  }
+  loadAdminConversations();
+});
 </script>
 </body>
 </html>
