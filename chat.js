@@ -103,10 +103,15 @@ function appendMessage(data) {
 }
 // Quand l'admin lit nos messages
 socket.on('messagesRead', (data) => {
-  if (data.conversationId === currentUserId) {
-    document.querySelectorAll('.ticks').forEach(tick => {
-      tick.innerText = '✓✓';
-      tick.classList.add('read');
+  // Si c'est bien notre conversation qui a été lue
+  if (String(data.conversationId) === String(currentUserId)) {
+    
+    // On cherche tous les ticks de la page
+    const allTicks = document.querySelectorAll('.ticks');
+    
+    allTicks.forEach(tick => {
+      tick.innerText = '✓✓'; // On passe à deux ticks
+      tick.classList.add('read'); // On ajoute la classe bleue
     });
   }
 });
