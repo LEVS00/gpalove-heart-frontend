@@ -93,3 +93,23 @@ function appendMessage(data) {
   chatBody.appendChild(div);
   chatBody.scrollTop = chatBody.scrollHeight;
 }
+// Quand l'admin lit nos messages
+socket.on('messagesRead', (data) => {
+  if (data.conversationId === currentUserId) {
+    document.querySelectorAll('.ticks').forEach(tick => {
+      tick.innerText = '✓✓';
+      tick.classList.add('read');
+    });
+  }
+});
+
+// Quand un message est supprimé
+socket.on('messageDeleted', (messageId) => {
+  const msgDiv = document.getElementById(`msg-${messageId}`);
+  if (msgDiv) msgDiv.remove();
+});
+
+// Quand la conversation entière est supprimée
+socket.on('conversationDeleted', () => {
+  document.getElementById('chatBody').innerHTML = '<p style="text-align:center;color:var(--muted);margin-top:20px">La conversation a été supprimée.</p>';
+});
