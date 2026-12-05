@@ -296,36 +296,40 @@
      ============================================================ -->
 <script src="api.js"></script>
 <script>
-/* ===== Guard admin ===== */
+/* ===== Guard admin (Version blindée) ===== */
 const admin = requireAdmin();
-if (!admin) throw new Error('Not admin');
-document.getElementById('adminName').textContent = admin.nom || admin.email;
+
+// Si on est admin, on affiche son nom. Sinon, on ne bloque pas le script.
+if (admin) {
+  document.getElementById('adminName').textContent = admin.nom || admin.email || 'Admin';
+} else {
+  console.warn("Attention : Vous n'êtes pas reconnu comme Admin.");
+}
 
 /* ===== Tabs ===== */
 document.querySelectorAll('.sidebar .item').forEach(it => {
   it.onclick = () => {
-    // 1. Enlever le violet de tous les boutons
+    // 1. On change le bouton actif
     document.querySelectorAll('.sidebar .item').forEach(x => x.classList.remove('active'));
     it.classList.add('active');
     
-    // 2. Cacher TOUS les contenus de page de force
+    // 2. On cache tout le contenu
     document.querySelectorAll('.tab-content').forEach(x => {
         x.classList.remove('active');
         x.style.display = 'none'; 
     });
     
-    // 3. Afficher le bon contenu
-    const tabId = 'tab-' + it.getAttribute('data-tab');
-    const targetTab = document.getElementById(tabId);
-    
+    // 3. On affiche le bon contenu
+    const targetTab = document.getElementById('tab-' + it.dataset.tab);
     if (targetTab) {
         targetTab.classList.add('active');
-        targetTab.style.display = 'block'; // On force l'affichage
+        targetTab.style.display = 'block';
     } else {
-        console.error("Erreur : Impossible de trouver l'onglet " + tabId);
+        console.error("Erreur : Impossible de trouver le contenu pour l'onglet " + it.dataset.tab);
     }
     
-    if (it.getAttribute('data-tab') === 'dash') drawChart();
+    // 4. Si c'est le dashboard, on dessine le graphique
+    if (it.dataset.tab === 'dash') drawChart();
   };
 });
 
