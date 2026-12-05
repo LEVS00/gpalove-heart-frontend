@@ -633,3 +633,11 @@ footer.site a:hover { color: var(--secondary-light); }
   transition: transform .2s;
 }
 .chat-footer button:hover { transform: scale(1.05); }
+.ticks {
+  font-size: 10px;
+  color: #ccc; /* Gris par défaut (envoyé) */
+  font-weight: bold;
+}
+.ticks.read {
+  color: #3b82f6; /* Bleu (lu) */
+}
