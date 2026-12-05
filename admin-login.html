@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connexion Admin — GPALove_heart</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .admin-login-box {
+    max-width: 400px; margin: 100px auto; padding: 40px;
+    background: #fff; border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg); border: 1px solid var(--line);
+  }
+  .admin-login-box h2 { text-align: center; margin-bottom: 30px; color: var(--primary); }
+</style>
+</head>
+<body style="background: var(--bg-alt);">
+
+  <div class="admin-login-box">
+    <h2>🔐 Accès Administrateur</h2>
+    <form onsubmit="loginAdmin(event)">
+      <div class="field">
+        <label>Email Administrateur</label>
+        <input type="email" id="adminEmail" required placeholder="admin@gpalove-heart.com">
+      </div>
+      <div class="field">
+        <label>Mot de passe</label>
+        <input type="password" id="adminPass" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg" id="btnLoginAdmin">Se connecter</button>
+    </form>
+    <p id="adminError" style="color: var(--danger); text-align: center; margin-top: 15px; font-size: 14px; display: none;"></p>
+  </div>
+
+  <script>
+    async function loginAdmin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnLoginAdmin');
+      const err = document.getElementById('adminError');
+      
+      btn.textContent = 'Connexion...';
+      btn.disabled = true;
+      err.style.display = 'none';
+
+      const email = document.getElementById('adminEmail').value;
+      const password = document.getElementById('adminPass').value;
+
+      try {
+        const res = await fetch('https://gpalove-heart-backend.onrender.com/api/auth/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error || 'Erreur de connexion');
+
+        // On sauvegarde le token avec un nom spécial pour l'admin
+        localStorage.setItem('gpalove_token', data.token);
+        localStorage.setItem('gpalove_user', JSON.stringify(data.user));
+
+        // Redirection vers la page admin
+        window.location.href = 'admin.html';
+
+      } catch (error) {
+        err.textContent = error.message;
+        err.style.display = 'block';
+        btn.textContent = 'Se connecter';
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
