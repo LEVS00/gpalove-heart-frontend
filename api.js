@@ -260,11 +260,14 @@ function requireAdmin() {
   const u = requireAuth();
   if (!u) return null;
   
-  // On vérifie si l'utilisateur est admin (on accepte vrai, true, ou 1)
-  const isAdmin = u.isAdmin === true || u.isAdmin === "vrai" || u.isAdmin === "true" || u.isAdmin === 1;
+  // 🚨 ALERTE DE DÉBOGAGE : On affiche ce que le navigateur a en mémoire
+  alert("Profil chargé : " + JSON.stringify(u));
+  
+  // On vérifie TOUTES les orthographes possibles pour être sûr
+  const isAdmin = u.isAdmin === true || u.isAdmin === "true" || u.isAdmin === "vrai" || u.isAdmin === 1 || u.role === 'admin';
   
   if (!isAdmin) { 
-    // Si ce n'est pas un admin, on le renvoie vers son dashboard
+    alert("Je ne te reconnais pas comme Admin. Je te redirige.");
     window.location.href = 'dashboard.html'; 
     return null; 
   }
