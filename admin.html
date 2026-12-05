@@ -303,24 +303,21 @@
 // 1. On vérifie qu'il y a bien un token et un utilisateur en mémoire
 const token = localStorage.getItem('gpalove_token');
 const userStr = localStorage.getItem('gpalove_user');
+let currentAdminId = null; // <-- ON DÉCLARE L'ID ICI
 
 if (!token || !userStr) {
-  // Si pas connecté, on redirige vers la page de connexion admin
   window.location.href = 'admin-login.html';
 } else {
   try {
     const user = JSON.parse(userStr);
-    
-    // 2. On vérifie que c'est bien un admin
     const isAdmin = user.isAdmin === true || user.isAdmin === "true" || user.isAdmin === "vrai" || user.isAdmin === 1 || user.role === 'admin';
     
     if (!isAdmin) {
-      // Si c'est un client normal, on le dégage
       localStorage.clear();
       window.location.href = 'admin-login.html';
     } else {
-      // 3. Si tout est bon, on affiche son nom
       document.getElementById('adminName').textContent = user.nom || user.email || 'Admin';
+      currentAdminId = user._id || user.id; // <-- ON RÉCUPÈRE L'ID ICI
     }
   } catch (e) {
     localStorage.clear();
@@ -732,7 +729,6 @@ async function drawChart() {
    ============================================================ */
 const socket = io("https://gpalove-heart-backend.onrender.com");
 let activeConversationId = null;
-const currentAdminId = admin._id || admin.id; 
 
 // Écouter les nouveaux messages en temps réel
 socket.on('receiveMessage', (data) => {
