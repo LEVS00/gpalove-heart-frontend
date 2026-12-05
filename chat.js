@@ -7,7 +7,7 @@ const currentUser = JSON.parse(localStorage.getItem('gpalove_user') || '{}');
 const currentUserId = currentUser._id || currentUser.id; 
 
 // L'ID de ton compte Admin
-const ADMIN_ID = "6aaf9e9c2ae1b42325fc883e"; 
+const ADMIN_ID = "6b13f40a5d9206c6b90c39eb"; 
 
 // --- GESTION DE L'INTERFACE ---
 function toggleChatWindow() {
